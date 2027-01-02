@@ -37,7 +37,7 @@ description: Featured Integration sponsorships for two open categories, email / 
     <div class="metric-label">GitHub Stars</div>
   </div>
   <div class="metric-cell">
-    <div class="metric-num">329</div>
+    <div class="metric-num">340</div>
     <div class="metric-label">GitHub Forks</div>
   </div>
   <div class="metric-cell">
@@ -53,7 +53,7 @@ description: Featured Integration sponsorships for two open categories, email / 
     <div class="metric-label">Official MCP Registry</div>
   </div>
 </div>
-<p>GitHub traffic (rolling 14-day window, GitHub's reporting limit): 2,955 repo views / 1,619 unique visitors, 4,374 clones / 1,353 unique cloners — snapshot dated 2026-12-23.</p>
+<p>GitHub traffic (rolling 14-day window, GitHub's reporting limit): 3,423 repo views / 1,972 unique visitors, 8,352 clones / 1,639 unique cloners — snapshot dated 2027-01-02.</p>
 </div>
 
 <h2 id="distribution">Distribution</h2>
@@ -74,7 +74,7 @@ description: Featured Integration sponsorships for two open categories, email / 
 
 <h2 id="tiers">Tiers</h2>
 <div class="indent">
-<p>One tier. One vendor per category. No logo-grid or banner placements without a live code integration.</p>
+<p>Category placement, default-provider status and the &ldquo;Featured (sponsored)&rdquo; label require a live code integration, with one vendor per category. The Sponsor tier is a logo and link in the Sponsors section only.</p>
 
 <div class="tier-box">
   <h3>Featured Integration &mdash; Yearly <span class="pill pill-open">BEST VALUE</span></h3>
@@ -92,6 +92,7 @@ description: Featured Integration sponsorships for two open categories, email / 
     <li>MCP Registry listing credit</li>
     <li>Listed on this page as current sponsor</li>
     <li>Named in release notes</li>
+    <li>Includes one Integration Spotlight (tutorial + social posts) at no extra cost</li>
   </ul>
 </div>
 
@@ -100,9 +101,34 @@ description: Featured Integration sponsorships for two open categories, email / 
   <div class="tier-price">$220 / month</div>
   <div class="tier-price-note">Billed monthly via Open Collective &mdash; same placements as the annual tier, cancel anytime</div>
   <ul class="placement-list">
-    <li>All placements listed above, identical</li>
+    <li>All placements listed above, identical (the included Integration Spotlight is yearly only)</li>
   </ul>
 </div>
+
+<div class="tier-box">
+  <h3>Sponsor</h3>
+  <div class="tier-price">$100 / month</div>
+  <div class="tier-price-note">Billed monthly via Open Collective &mdash; cancel anytime</div>
+  <ul class="placement-list">
+    <li>Logo and link in the Sponsors section of the README and on the openosint.tech docs site</li>
+    <li>No API work needed</li>
+    <li>Does not include category exclusivity or default-provider placement: those belong to Featured Integration</li>
+    <li>The Sponsor tier is not available to direct competitors of an active Featured Integration sponsor in the same category.</li>
+  </ul>
+</div>
+
+<div class="tier-box">
+  <h3>Integration Spotlight &mdash; Add-on</h3>
+  <div class="tier-price">$150 one-time</div>
+  <div class="tier-price-note">For active Featured Integration sponsors &mdash; one is included in the yearly plan</div>
+  <ul class="placement-list">
+    <li>One in-depth tutorial on openosint.tech showing your integration in a real workflow, cross-posted to DEV and labelled as sponsored</li>
+    <li>One post on the OpenOSINT LinkedIn page and on X</li>
+    <li>Written by the maintainer; you review it for factual accuracy before it goes live</li>
+  </ul>
+</div>
+
+<p>Integration Spotlight articles are labelled as sponsored, and paid links use <code>rel="sponsored"</code>.</p>
 
 <p>Fiscal host: <b>Open Collective / Open Source Collective</b>.</p>
 <p>For custom arrangements &mdash; multi-year contracts, invoicing, category inquiries &mdash; email <a href="mailto:commercial@openosint.tech?subject=OpenOSINT%20Sponsorship%20Inquiry">commercial@openosint.tech</a>.</p>
@@ -165,7 +191,7 @@ description: Featured Integration sponsorships for two open categories, email / 
 
 <script>
 // ── Sponsor data ──────────────────────────────────────────────────────────────
-// Generated from sponsors.json — do not hand-edit the array below.
+// Generated from sponsors.json — do not hand-edit the arrays below.
 // To add or update a sponsor, edit openosint/sponsors.json, then run:
 //   python scripts/render_sponsors.py --docs-html docs/sponsors.html
 <!-- SPONSORS-HTML:START -->
@@ -187,13 +213,14 @@ var SPONSORS = [
     description: "Search 10B+ leaked records by email, username, phone or domain"
   }
 ];
+var SPONSOR_TIER = [];
 <!-- SPONSORS-HTML:END -->
 
 // ── Renderer ──────────────────────────────────────────────────────────────────
 (function () {
   var el = document.getElementById('sponsors-grid');
   if (!el) return;
-  if (!SPONSORS.length) {
+  if (!SPONSORS.length && !SPONSOR_TIER.length) {
     el.innerHTML = '<p style="font-family:monospace;font-size:13px;color:#666;">No current sponsors.</p>';
     return;
   }
@@ -211,6 +238,14 @@ var SPONSORS = [
       '</a>'
     ].join('\n');
   });
-  el.innerHTML = '<div class="sponsors-grid">' + cards.join('') + '</div>';
+  var html = cards.length ? '<div class="sponsors-grid">' + cards.join('') + '</div>' : '';
+  if (SPONSOR_TIER.length) {
+    html += '<h3>Sponsors</h3><div class="sponsors-grid">' + SPONSOR_TIER.map(function (s) {
+      return '<a href="' + s.url + '" target="_blank" rel="noopener sponsored" class="sponsor-card">' +
+        '<span class="sponsor-card-logo"><img src="' + s.logo + '" alt="' + s.name + ' logo" height="28"></span>' +
+        '<span class="sponsor-card-name">' + s.name + '</span></a>';
+    }).join('') + '</div>';
+  }
+  el.innerHTML = html;
 }());
 </script>

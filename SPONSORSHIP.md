@@ -11,26 +11,28 @@ A **Featured Integration** sponsor is the recommended, default provider for one 
 | GitHub stars | ![GitHub stars](https://img.shields.io/github/stars/OpenOSINT/OpenOSINT?style=flat-square) | live |
 | GitHub forks | ![GitHub forks](https://img.shields.io/github/forks/OpenOSINT/OpenOSINT?style=flat-square) | live |
 | PyPI downloads / month | ![PyPI downloads](https://img.shields.io/pypi/dm/openosint?style=flat-square&label=PyPI%20downloads) | live |
-| GitHub repo views (14-day, GitHub's max window) | 2,955 total / 1,619 unique visitors | GitHub traffic, 2026-12-23 |
-| GitHub repo clones (14-day) | 4,374 total / 1,353 unique cloners | GitHub traffic, 2026-12-23 |
+| GitHub repo views (14-day, GitHub's max window) | 3,423 total / 1,972 unique visitors | GitHub traffic, 2027-01-02 |
+| GitHub repo clones (14-day) | 8,352 total / 1,639 unique cloners | GitHub traffic, 2027-01-02 |
 | MCP Registry | Published — `io.github.OpenOSINT/openosint` | — |
 
-We don't run site analytics, so there's no "website visits" figure — GitHub's own traffic numbers above are the real proxy. Snapshot dated 2026-12-23; a fresh one lands weekly at [`data/metrics/`](data/metrics/) via [`scripts/sponsor_metrics.py`](scripts/sponsor_metrics.py).
+We don't run site analytics, so there's no "website visits" figure — GitHub's own traffic numbers above are the real proxy. Snapshot dated 2027-01-02; a fresh one lands weekly at [`data/metrics/`](data/metrics/) via [`scripts/sponsor_metrics.py`](scripts/sponsor_metrics.py).
 
 Who's behind those numbers: security researchers and pentesters evaluating IP intelligence, breach data, and proxy-detection APIs; OSINT practitioners building investigation workflows; developers wiring intelligence tools into automated pipelines and AI agents; red teams and SOC analysts running the MCP server against Claude or Ollama. They arrive **motivated** — already running an OSINT framework, actively choosing a data provider — not general blog traffic.
 
-## Tier
+## Tiers
 
-**Featured Integration** — the only tier. One vendor per category, full placement set either way you bill it.
+Category placement, default-provider status and the "Featured (sponsored)" label require a live code integration. The Sponsor tier is a logo and link in the Sponsors section only.
+
+**Featured Integration** — one vendor per category, full placement set either way you bill it.
 
 | Billing | Price |
 |---------|-------|
-| Annual  | $2,000/year (≈ $167/month — 2 months free vs. monthly) |
+| Annual  | $2,000/year (≈ $167/month — 2 months free vs. monthly). Includes one Integration Spotlight (tutorial + social posts) at no extra cost. |
 | Monthly | $220/month |
 
 Fiscal host: Open Collective / Open Source Collective — [opencollective.com/openosint_oss](https://opencollective.com/openosint_oss)
 
-**What's included, recurring for as long as the sponsorship is active:**
+**What's included in Featured Integration, recurring for as long as the sponsorship is active:**
 
 - Recommended/default provider for one tool category (exclusive — see below)
 - Logo + name + tagline in the README Featured Integrations block
@@ -44,6 +46,10 @@ Fiscal host: Open Collective / Open Source Collective — [opencollective.com/op
 - Card on the [media kit](https://openosint.tech/sponsors.html)
 - Named in release notes when the integration ships or updates
 
+**Sponsor** — $100/month. Logo and link in the Sponsors section of the README and on the openosint.tech docs site. No API work needed. Does not include category exclusivity or default-provider placement: those belong to Featured Integration. The Sponsor tier is not available to direct competitors of an active Featured Integration sponsor in the same category. Billed monthly, cancel anytime.
+
+**Integration Spotlight** — $150 one-time, add-on for active Featured Integration sponsors. One in-depth tutorial on openosint.tech showing your integration in a real workflow, cross-posted to DEV and labelled as sponsored, plus one post on the OpenOSINT LinkedIn page and on X. Written by the maintainer; you review it for factual accuracy before it goes live.
+
 **Referral funnel** — install → configure → click-through → activate:
 
 1. User installs OpenOSINT (`pip install openosint` or from source).
@@ -53,7 +59,7 @@ Fiscal host: Open Collective / Open Source Collective — [opencollective.com/op
 
 ## Category exclusivity
 
-This is the core mechanic: **one sponsor per category, full stop.** A taken category isn't contested while the sponsorship is active — no logo grid, no bidding a competitor onto the same page.
+This is the core mechanic: **one Featured Integration per category, full stop.** A taken category isn't contested while the sponsorship is active — no bidding a competitor onto the same page.
 
 | Category | Status |
 |----------|--------|

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 import subprocess
 import sys
 import textwrap
@@ -317,7 +318,7 @@ def test_renderer_all_tiers(tmp_path):
     content = readme.read_text()
     assert "Featured Integrations" in content
     assert "Integrations" in content
-    assert "Supporters" in content
+    assert "\n### Sponsors\n" in content and "Supporters" not in content
     assert "Acme Corp" in content
     assert "Beta Inc" in content
     assert "Gamma LLC" in content
@@ -335,6 +336,81 @@ def test_renderer_omits_integration_doc_link_when_absent(tmp_path):
     code, _out, readme = _run_renderer(tmp_path=tmp_path)
     assert code == 0
     assert "Integration guide" not in readme.read_text()
+
+
+# ---------------------------------------------------------------------------
+# Sponsor tier (data key "supporter", shown as "Sponsors") on the sponsors page
+# ---------------------------------------------------------------------------
+
+_PAGE_SOURCE = Path(__file__).parent.parent / "site" / "content" / "pages" / "sponsors.html"
+
+
+def _sponsors_page_grid(tmp_path: Path, data: list[dict]) -> str:
+    """HTML the real page script puts in #sponsors-grid for these sponsors."""
+    page = tmp_path / "sponsors.html"
+    page.write_text(_PAGE_SOURCE.read_text(encoding="utf-8"), encoding="utf-8")
+    code, out, _readme = _run_renderer("--docs-html", str(page), sponsors_data=data, tmp_path=tmp_path)
+    assert code == 0, out
+    script = re.search(r"<script>(.*?)</script>", page.read_text(encoding="utf-8"), re.S)[1]
+    probe = (
+        "const el = {innerHTML: ''}; const document = {getElementById: () => el};\n"
+        + script
+        + "\nprocess.stdout.write(el.innerHTML);"
+    )
+    done = subprocess.run(["node", "-e", probe], capture_output=True, text=True, timeout=30)
+    assert done.returncode == 0, done.stderr
+    return done.stdout
+
+
+_needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+
+
+@_needs_node
+def test_sponsor_tier_is_a_logo_and_link_below_the_featured_integrations(tmp_path):
+    sponsor = {**_VALID_SUPPORTER, "url": "https://gamma.example.com/", "category": "Gamma Category"}
+    grid = _sponsors_page_grid(tmp_path, [sponsor, _VALID_ENTRY])
+    featured, block = grid.split("<h3>Sponsors</h3>")
+    assert "Acme Corp" in featured and "Gamma LLC" not in featured
+    assert 'href="https://gamma.example.com/"' in block and 'rel="noopener sponsored"' in block
+    assert f'<img src="{sponsor["logo"]}" alt="Gamma LLC logo"' in block
+    for absent in ("Acme Corp", "Gamma Category", sponsor["tagline"], "sponsor-card-category", "Featured"):
+        assert absent not in block
+
+
+@_needs_node
+def test_no_sponsors_heading_when_the_tier_is_empty(tmp_path):
+    grid = _sponsors_page_grid(tmp_path, [_VALID_ENTRY])
+    assert "Acme Corp" in grid and "<h3>" not in grid
+
+
+@_needs_node
+def test_sponsor_tier_shows_without_any_featured_sponsor(tmp_path):
+    grid = _sponsors_page_grid(tmp_path, [_VALID_SUPPORTER])
+    assert "Gamma LLC" in grid and "No current sponsors" not in grid
+
+
+def test_readme_sponsor_tier_links_are_marked_sponsored(tmp_path):
+    sponsor = {**_VALID_SUPPORTER, "url": "https://gamma.example.com/"}
+    _code, _out, readme = _run_renderer(sponsors_data=[_VALID_ENTRY, sponsor], tmp_path=tmp_path)
+    block = readme.read_text().split("### Sponsors\n")[1]
+    assert (
+        '<a href="https://gamma.example.com/" rel="noopener sponsored">'
+        f'<img src="{sponsor["logo"]}" alt="Gamma LLC logo" height="40"></a>'
+    ) in block
+    assert "](https://gamma.example.com/)" not in block
+
+
+def test_only_a_featured_sponsor_takes_a_category(tmp_path):
+    category = "Email / Identity Lookup"
+    for entry, is_open in ((_VALID_SUPPORTER, True), (_VALID_INTEGRATION, True), (_VALID_ENTRY, False)):
+        _code, _out, readme = _run_renderer(sponsors_data=[{**entry, "category": category}], tmp_path=tmp_path)
+        open_line = re.search(r"^_Open: .+$", readme.read_text(), re.M)[0]
+        assert (category in open_line) is is_open, entry["tier"]
+
+
+def test_readme_has_no_sponsors_heading_when_the_tier_is_empty(tmp_path):
+    _code, _out, readme = _run_renderer(tmp_path=tmp_path)
+    assert "### Sponsors" not in readme.read_text()
 
 
 # ---------------------------------------------------------------------------

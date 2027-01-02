@@ -1307,7 +1307,7 @@ def _handle_sponsors() -> None:
     tier_order = [
         ("featured", "Featured Integrations"),
         ("integration", "Integrations"),
-        ("supporter", "Supporters"),
+        ("supporter", "Sponsors"),
     ]
     for tier_key, tier_label in tier_order:
         tier_sponsors = [s for s in sponsors if s["tier"] == tier_key]

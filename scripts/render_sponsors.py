@@ -116,6 +116,23 @@ def _href(sponsor_url: str, placement: str) -> str:
 # ---------------------------------------------------------------------------
 
 
+def _logo_link(s: dict, href: str) -> str:
+    """The sponsor's linked logo for README, with a dark-mode variant when it has one."""
+    logo = s.get("html_logo", s["logo"])
+    logo_dark = s.get("html_logo_dark")
+    if logo_dark:
+        width = s.get("logo_width", 400)
+        img_tag = (
+            "<picture>"
+            f'<source media="(prefers-color-scheme: dark)" srcset="{logo_dark}">'
+            f'<img src="{logo}" alt="{s["name"]} logo" width="{width}">'
+            "</picture>"
+        )
+    else:
+        img_tag = f'<img src="{logo}" alt="{s["name"]} logo" height="40">'
+    return f'<a href="{href}" rel="noopener sponsored">{img_tag}</a>'
+
+
 def _render_block(sponsors: list[dict]) -> str:
     lines: list[str] = [START_MARKER, ""]
 
@@ -128,25 +145,13 @@ def _render_block(sponsors: list[dict]) -> str:
         lines.append("")
         for s in featured:
             href = _href(s["url"], "readme-card")
-            logo = s.get("html_logo", s["logo"])
-            logo_dark = s.get("html_logo_dark")
-            if logo_dark:
-                width = s.get("logo_width", 400)
-                img_tag = (
-                    "<picture>"
-                    f'<source media="(prefers-color-scheme: dark)" srcset="{logo_dark}">'
-                    f'<img src="{logo}" alt="{s["name"]} logo" width="{width}">'
-                    "</picture>"
-                )
-            else:
-                img_tag = f'<img src="{logo}" alt="{s["name"]} logo" height="40">'
             tool_note = f" — powers `{s['tool']}`" if s.get("tool") else ""
             doc_note = (
                 f" · [Integration guide]({s['integration_doc']})"
                 if s.get("integration_doc")
                 else ""
             )
-            lines.append(f'<a href="{href}" rel="noopener sponsored">{img_tag}</a>')
+            lines.append(_logo_link(s, href))
             lines.append("")
             lines.append(f"**[{s['name']}]({href})**{tool_note}{doc_note}")
             lines.append("")
@@ -165,13 +170,13 @@ def _render_block(sponsors: list[dict]) -> str:
         lines.append("")
 
     if supporter:
-        lines.append("### Supporters")
+        lines.append("### Sponsors")  # public name of the "supporter" tier
         lines.append("")
         for s in supporter:
-            lines.append(f"[![{s['name']}]({s['logo']})]({_href(s['url'], 'readme-card')})")
-        lines.append("")
+            lines.append(_logo_link(s, _href(s["url"], "readme-card")))
+            lines.append("")
 
-    taken_categories = {s.get("category") for s in sponsors}
+    taken_categories = {s.get("category") for s in featured}
     open_categories = [c for c in ALL_CATEGORIES if c not in taken_categories]
     if open_categories:
         lines.append(
@@ -191,7 +196,7 @@ def _js_string(value: str) -> str:
 
 
 def _render_html_array(sponsors: list[dict]) -> str:
-    """Render the sponsor-card JS array consumed by docs/sponsors.html.
+    """Render the sponsor JS arrays consumed by docs/sponsors.html: featured cards, then the Sponsor tier.
 
     The website is always light, so it never uses ``html_logo_dark``; the README does.
     """
@@ -211,6 +216,18 @@ def _render_html_array(sponsors: list[dict]) -> str:
         lines.append(f"    description: {_js_string(s['tagline'])}")
         lines.append("  }" + comma)
     lines.append("];")
+
+    # Sponsor tier (data key "supporter"): logo and link only, so no category or tagline.
+    supporters = [
+        {
+            "name": s["name"],
+            "url": _href(s["url"], "sponsors-page"),
+            "logo": s.get("html_logo", s["logo"]),
+        }
+        for s in sponsors
+        if s["tier"] == "supporter"
+    ]
+    lines.append(f"var SPONSOR_TIER = {json.dumps(supporters, ensure_ascii=False, indent=2)};")
     lines.append(HTML_END_MARKER)
     return "\n".join(lines)
 
